@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/make-icon.mjs",
-    "build": "node scripts/make-icon.mjs && electron-packager . CosmicBG --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --app-version=1.0.0 --win32metadata.ProductName=CosmicBG --win32metadata.FileDescription=CosmicBG --ignore=^/dist --ignore=^/scripts --ignore=^/\\.claude --ignore=^/install\\.ps1"
+    "build": "node scripts/make-icon.mjs && electron-packager . CosmicBG --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --app-version=1.0.0 --win32metadata.ProductName=CosmicBG --win32metadata.FileDescription=CosmicBG --ignore=^/dist --ignore=^/scripts --ignore=^/\\.claude --ignore=^/install\\.ps1 --ignore=^/public --ignore=^/vercel\\.json",
+    "build:web": "node scripts/build-web.mjs"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

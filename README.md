@@ -26,6 +26,10 @@ python -m http.server 5317
 
 Then open http://localhost:5317.
 
+## Deploy to the web
+
+`vercel.json` makes Vercel publish just the web app: no install, `node scripts/build-web.mjs` copies the page into `public/`, and that folder is served. Any static host works the same way: run `npm run build:web` and upload `public/`.
+
 ## Desktop app (Windows)
 
 CosmicBG can also run as an Electron desktop app. Exports are saved straight to your Downloads folder.
