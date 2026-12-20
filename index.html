@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CosmicBG — Background Remover</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img class="logo" src="logo.svg" alt=""><span class="wordmark">Cosmic<b>BG</b></span><small>background remover</small></div>
+    <div class="top-actions">
+      <label class="btn primary" for="fileInput">Upload images</label>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      <button id="downloadAllBtn" class="btn" disabled>Download all</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left">
+      <h2>Images</h2>
+      <ul id="fileList" class="file-list"></ul>
+      <p id="emptyListHint" class="hint">Uploaded images show up here. Everything runs in your browser — nothing is uploaded to a server.</p>
+    </aside>
+
+    <section class="workspace">
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <img class="drop-logo" src="logo.svg" alt="">
+        <h1>Remove image backgrounds</h1>
+        <p>Drop images here, paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or click to choose files.</p>
+        <span class="btn primary drop-cta">Choose images</span>
+        <p class="hint">PNG, JPG, WEBP · multiple files supported · AI runs locally in your browser</p>
+      </label>
+
+      <div id="viewport" class="viewport" hidden>
+        <div id="stage" class="stage checker"><canvas id="canvas"></canvas></div>
+        <div id="brushCursor" class="brush-cursor" hidden></div>
+        <div id="overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <div class="spinner"></div>
+            <p id="overlayText">Working…</p>
+            <div class="bar"><div id="overlayBar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <div class="group">
+          <button id="zoomOutBtn" class="icon-btn" title="Zoom out (-)">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="zoomInBtn" class="icon-btn" title="Zoom in (+)">+</button>
+          <button id="fitBtn" class="btn small" title="Fit to screen (0)">Fit</button>
+          <button id="actualBtn" class="btn small" title="Actual size (1)">1:1</button>
+        </div>
+        <span id="dims" class="dims"></span>
+        <button id="compareBtn" class="btn small" title="Hold to see the original (C)">Hold to compare</button>
+      </div>
+    </section>
+
+    <aside class="panel right" id="tools">
+      <section>
+        <h3>Brush</h3>
+        <div class="segmented" id="toolSeg">
+          <button data-tool="erase" class="active" title="Erase (E)">Erase</button>
+          <button data-tool="restore" title="Restore (R)">Restore</button>
+          <button data-tool="pan" title="Pan (H, or hold Space)">Pan</button>
+        </div>
+        <label class="field">
+          <span>Size <output id="sizeOut">40</output>px</span>
+          <input id="sizeInput" type="range" min="2" max="300" value="40">
+        </label>
+        <label class="field">
+          <span>Hardness <output id="hardOut">70</output>%</span>
+          <input id="hardInput" type="range" min="0" max="100" value="70">
+        </label>
+        <label class="check">
+          <input id="ghostInput" type="checkbox"> Show removed areas faintly
+        </label>
+      </section>
+
+      <section>
+        <h3>History</h3>
+        <div class="row">
+          <button id="undoBtn" class="btn" title="Undo (Ctrl+Z)">Undo</button>
+          <button id="redoBtn" class="btn" title="Redo (Ctrl+Y)">Redo</button>
+        </div>
+        <div class="row">
+          <button id="resetAiBtn" class="btn" title="Throw away brush edits and go back to the AI cutout">Reset to AI</button>
+          <button id="restoreAllBtn" class="btn" title="Bring back the whole original image">Restore all</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Auto removal</h3>
+        <label class="field">
+          <span>AI quality</span>
+          <select id="qualitySelect">
+            <option value="isnet_quint8">Fast</option>
+            <option value="isnet_fp16" selected>Balanced</option>
+            <option value="isnet">Best (bigger download)</option>
+          </select>
+        </label>
+        <button id="rerunBtn" class="btn wide">Run AI again</button>
+        <label class="field">
+          <span>Color tolerance <output id="tolOut">40</output></span>
+          <input id="tolInput" type="range" min="1" max="150" value="40">
+        </label>
+        <button id="colorBtn" class="btn wide" title="Removes the solid color touching the image edges — good for plain backgrounds, works offline">Remove by edge color</button>
+      </section>
+
+      <section>
+        <h3>Background</h3>
+        <div class="swatches" id="swatches">
+          <button data-bg="transparent" class="swatch checker active" title="Transparent"></button>
+          <button data-bg="#ffffff" class="swatch" style="background:#fff" title="White"></button>
+          <button data-bg="#000000" class="swatch" style="background:#000" title="Black"></button>
+          <button data-bg="#6d4dff" class="swatch" style="background:#6d4dff" title="Purple"></button>
+          <label class="swatch custom" title="Custom color"><input id="customColor" type="color" value="#22c55e"></label>
+        </div>
+      </section>
+
+      <section>
+        <button id="downloadBtn" class="btn primary wide">Download PNG</button>
+      </section>
+
+      <details class="shortcuts">
+        <summary>Keyboard shortcuts</summary>
+        <ul>
+          <li><kbd>E</kbd> erase · <kbd>R</kbd> restore · <kbd>H</kbd> pan</li>
+          <li><kbd>[</kbd> <kbd>]</kbd> brush size</li>
+          <li><kbd>Space</kbd>+drag or middle mouse to pan</li>
+          <li>Mouse wheel to zoom · <kbd>0</kbd> fit · <kbd>1</kbd> 100%</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</li>
+          <li>Hold <kbd>C</kbd> to compare with original</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <div id="dragShade" class="drag-shade" hidden><div>Drop images to upload</div></div>
+  <div id="toasts" class="toasts"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

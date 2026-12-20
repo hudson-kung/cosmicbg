@@ -1,0 +1,19 @@
+{
+  "name": "cosmicbg",
+  "productName": "CosmicBG",
+  "version": "1.0.0",
+  "description": "Remove image backgrounds and touch them up with an erase/restore brush.",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.mjs",
+    "build": "node scripts/make-icon.mjs && electron-packager . CosmicBG --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --app-version=1.0.0 --win32metadata.ProductName=CosmicBG --win32metadata.FileDescription=CosmicBG --ignore=^/dist --ignore=^/scripts --ignore=^/\\.claude --ignore=^/install\\.ps1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^45.7.0",
+    "png-to-ico": "^3.0.2"
+  }
+}
